@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ranking My Values</title>
+  <style>
+    :root {
+      --bg: #0a1026;
+      --panel: #0f1b3a;
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #FFCB11;
+      --accent-2: #003896;
+      --border: #1e2b55;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    .wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: clamp(24px, 4vw, 36px);
+    }
+    .card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgb(0 0 0 / .25);
+      padding: 16px;
+    }
+    .match {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      height: 100%;
+    }
+    .choice {
+      background: #060e26;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 20px;
+      cursor: pointer;
+    }
+    .choice:hover {
+      outline: 4px solid var(--accent);
+    }
+    .choice small {
+      display: block;
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .vs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--accent);
+      padding: 0 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      height: 100%;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #09163b;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    button {
+      appearance: none;
+      border: none;
+      background: var(--accent-2);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #10214b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Ranking My Values</h1>
+    <div id="play" class="card">
+      <div class="header-bar">
+        <div class="pill" id="roundTag">Round</div>
+        <div id="progressText" style="margin:0"></div>
+        <button id="restartBtn" class="secondary">Restart</button>
+      </div>
+      <div id="matchContainer" style="flex:1"></div>
+    </div>
+    <div id="final" class="card" style="display:none">
+      <h3 style="text-align:center">Your Final Four</h3>
+      <div id="finalGrid" class="grid"></div>
+      <div id="summary" style="margin-top:8px;text-align:center"></div>
+    </div>
+  </div>
+  <script>
+    const VALUES = [
+      {t:"Accountability", d:"Owning choices and results; accepting consequences and fixing mistakes."},
+      {t:"Achievement", d:"Reaching meaningful goals through effort and skill."},
+      {t:"Authenticity", d:"Being genuine and consistent with your values and actions."},
+      {t:"Belonging", d:"Feeling accepted, included, and valued in a group."},
+      {t:"Bravery", d:"Acting despite fear to do what is right."},
+      {t:"Challenge", d:"Seeking hard tasks that stretch ability and character."},
+      {t:"Civility", d:"Treating others with respect, even in disagreement."},
+      {t:"Communication", d:"Sharing ideas clearly and listening to understand."},
+      {t:"Community", d:"Working together for the good of the group."},
+      {t:"Compassion", d:"Caring about others’ suffering and wanting to help."},
+      {t:"Connection", d:"Building healthy, supportive relationships with others."},
+      {t:"Contribution", d:"Giving time or talent to improve something beyond yourself."},
+      {t:"Cooperation", d:"Working with others toward a common goal."},
+      {t:"Creativity", d:"Using imagination to make new and useful ideas."},
+      {t:"Critical Thinking", d:"Analyzing evidence to make sound, logical judgments."},
+      {t:"Curiosity", d:"Wanting to learn how and why things work."},
+      {t:"Dependability", d:"Being reliable; others can count on you."},
+      {t:"Determination", d:"Sticking with goals despite setbacks and obstacles."},
+      {t:"Development", d:"Growing skills and character over time."},
+      {t:"Dignity", d:"Belief that every person has worth and deserves respect."},
+      {t:"Discipline", d:"Choosing consistent effort and self-control over impulse."},
+      {t:"Discovery", d:"Finding new knowledge through study or experience."},
+      {t:"Diversity", d:"Valuing differences in backgrounds, ideas, and identities."},
+      {t:"Efficiency", d:"Using time and resources wisely with minimal waste."},
+      {t:"Equity", d:"Ensuring fair access to opportunities and support."},
+      {t:"Ethics", d:"Guiding principles for right and wrong behavior."},
+      {t:"Exploration", d:"Investigating new places, ideas, or possibilities."},
+      {t:"Family", d:"Caring for and supporting relatives and loved ones."},
+      {t:"Friendship", d:"Mutual trust, support, and care between people."},
+      {t:"Fulfillment", d:"Deep satisfaction from living by your values."},
+      {t:"Generosity", d:"Freely giving help, time, or resources to others."},
+      {t:"Gratitude", d:"Recognizing and appreciating good things you receive."},
+      {t:"Growth", d:"Improving knowledge, skills, or character over time."},
+      {t:"Harmony", d:"Balancing differences to live and work peacefully."},
+      {t:"Helping", d:"Offering assistance to meet others’ needs."},
+      {t:"Honesty", d:"Telling the truth and being straightforward."},
+      {t:"Humility", d:"Knowing your limits and valuing others’ strengths."},
+      {t:"Improvement", d:"Making things better through steady effort."},
+      {t:"Innovation", d:"Creating better solutions to real problems."},
+      {t:"Integrity", d:"Doing the right thing even when no one watches."},
+      {t:"Joy", d:"Feeling delight in experiences, people, or purpose."},
+      {t:"Justice", d:"Acting for fairness and equal treatment for all."},
+      {t:"Kindness", d:"Choosing to be helpful, gentle, and considerate."},
+      {t:"Knowledge", d:"Understanding facts, ideas, and how they connect."},
+      {t:"Leadership", d:"Guiding others toward a shared goal with service."},
+      {t:"Loyalty", d:"Staying faithful to people, principles, or teams."},
+      {t:"Mercy", d:"Showing forgiveness and compassion when you could punish."},
+      {t:"Patience", d:"Waiting calmly and persisting without frustration."},
+      {t:"Perseverance", d:"Continuing effort despite difficulty or delay."},
+      {t:"Preparedness", d:"Planning ahead and having what you need to act."},
+      {t:"Recognition", d:"Acknowledging effort and achievement fairly."},
+      {t:"Respect", d:"Treating people and property with care and regard."},
+      {t:"Responsibility", d:"Doing what’s expected and owning the results."},
+      {t:"Self-Control", d:"Managing emotions and actions to match your goals."},
+      {t:"Self-Determination", d:"Directing your life by your own choices."},
+      {t:"Self-Respect", d:"Valuing yourself and your boundaries."},
+      {t:"Simplicity", d:"Focusing on what matters; avoiding needless clutter."},
+      {t:"Stability", d:"Keeping steady routines and reliable support systems."},
+      {t:"Teamwork", d:"Combining strengths so the group succeeds."},
+      {t:"Thoughtfulness", d:"Considering others’ feelings and possible consequences."},
+      {t:"Trustworthiness", d:"Being honest and dependable so others can trust you."},
+      {t:"Welcoming", d:"Inviting and including others with warmth."},
+      {t:"Wisdom", d:"Using knowledge and experience to make good choices."}
+    ];
+
+    let state = { currentRound: [], nextRound: [], roundNumber: 1, matchIndex: 0 };
+
+    function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+    function chunkPairs(list){ const out=[]; for(let i=0;i<list.length;i+=2){ if(i+1<list.length) out.push([list[i],list[i+1]]); else out.push([list[i],null]); } return out; }
+
+    function reset(){ state.currentRound = shuffle([...VALUES]); state.nextRound=[]; state.roundNumber=1; state.matchIndex=0; renderMatch(); }
+
+    function renderMatch(){
+      if(state.currentRound.length<=4){ showFinal(); return; }
+      const pairs=chunkPairs(state.currentRound);
+      const pair=pairs[state.matchIndex];
+      document.getElementById('roundTag').textContent=`Round ${state.roundNumber}`;
+      document.getElementById('progressText').textContent=`Match ${state.matchIndex+1} of ${pairs.length}`;
+      if(!pair[1]){ state.nextRound.push(pair[0]); state.matchIndex++; if(state.matchIndex>=pairs.length){ state.currentRound=state.nextRound; state.nextRound=[]; state.roundNumber++; state.matchIndex=0;} renderMatch(); return; }
+      const mc=document.getElementById('matchContainer'); mc.innerHTML='';
+      const wrap=document.createElement('div'); wrap.className='match';
+      const left=document.createElement('div'); left.className='choice'; left.innerHTML=`<strong>${pair[0].t}</strong><small>${pair[0].d}</small>`;
+      const vs=document.createElement('div'); vs.className='vs'; vs.textContent='VS';
+      const right=document.createElement('div'); right.className='choice'; right.innerHTML=`<strong>${pair[1].t}</strong><small>${pair[1].d}</small>`;
+      left.onclick=()=>chooseWinner(pair[0]); right.onclick=()=>chooseWinner(pair[1]);
+      wrap.append(left,vs,right); mc.appendChild(wrap);
+    }
+
+    function chooseWinner(winner){ state.nextRound.push(winner); state.matchIndex++; if(state.matchIndex>=Math.ceil(state.currentRound.length/2)){ state.currentRound=state.nextRound; state.nextRound=[]; state.roundNumber++; state.matchIndex=0;} renderMatch(); }
+
+    function showFinal(){ document.getElementById('play').style.display='none'; document.getElementById('final').style.display='flex'; const g=document.getElementById('finalGrid'); g.innerHTML=''; state.currentRound.slice(0,4).forEach(v=>{ const c=document.createElement('div'); c.className='choice'; c.innerHTML=`<strong>${v.t}</strong><small>${v.d}</small>`; g.appendChild(c); }); document.getElementById('summary').textContent=`${state.currentRound.length} finalists selected`; }
+
+    document.getElementById('restartBtn').onclick=reset;
+    reset();
+  </script>
+</body>
+</html>
